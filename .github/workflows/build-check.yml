@@ -22,10 +22,8 @@ jobs:
         run: |
           echo "=== HTML pages ==="
           find _site -name "*.html" | sort
-          echo "=== index headings ==="
-          grep -oE '<h[12][^>]*>.*</h[12]>' _site/index.html | sed 's/<[^>]*>//g' | head -40
-          echo "=== publications page item count ==="
-          grep -c "archive__item-title" _site/publications/index.html || true
+          echo "=== publications page item occurrences ==="
+          grep -o "archive__item-title" _site/publications/index.html | wc -l
           echo "=== index content checks ==="
           for s in "Junteng Liu" "Academic Background" "Research Experience" "Publications" "Skills" "Contact Information" "jliugi@connect.ust.hk" "Vicent0205" "SynLogic" "Perception Bottleneck" "Universal Truthfulness" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient" "MINIMAX" "Tencent WXG" "Shanghai AI Lab" "Zhiyuan Honor Scholarship" "junteng88716710"; do
             if grep -q "$s" _site/index.html; then echo "OK: $s"; else echo "MISSING: $s"; fi
@@ -34,3 +32,9 @@ jobs:
           for s in "SynLogic" "Perception Bottleneck" "Universal Truthfulness" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient"; do
             if grep -q "$s" _site/publications/index.html; then echo "OK: $s"; else echo "MISSING: $s"; fi
           done
+          echo "=== leftover demo content checks (should all be CLEAN) ==="
+          for s in "Paper Title Number" "Talk 1 on Relevant Topic" "Your Name, You" "welcome-to-jekyll" "Layout: Comments"; do
+            if grep -rq "$s" _site; then echo "FOUND: $s"; else echo "CLEAN: $s"; fi
+          done
+          echo "=== index headings ==="
+          grep -oE '<h2[^>]*>[^<]*</h2>' _site/index.html | sed 's/<[^>]*>//g'
