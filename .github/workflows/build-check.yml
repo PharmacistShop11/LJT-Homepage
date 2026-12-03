@@ -18,3 +18,19 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+      - name: Inspect output
+        run: |
+          echo "=== HTML pages ==="
+          find _site -name "*.html" | sort
+          echo "=== index headings ==="
+          grep -oE '<h[12][^>]*>.*</h[12]>' _site/index.html | sed 's/<[^>]*>//g' | head -40
+          echo "=== publications page item count ==="
+          grep -c "archive__item-title" _site/publications/index.html || true
+          echo "=== index content checks ==="
+          for s in "Junteng Liu" "Academic Background" "Research Experience" "Publications" "Skills" "Contact Information" "jliugi@connect.ust.hk" "Vicent0205" "SynLogic" "Perception Bottleneck" "Universal Truthfulness" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient" "MINIMAX" "Tencent WXG" "Shanghai AI Lab" "Zhiyuan Honor Scholarship" "junteng88716710"; do
+            if grep -q "$s" _site/index.html; then echo "OK: $s"; else echo "MISSING: $s"; fi
+          done
+          echo "=== publications page checks ==="
+          for s in "SynLogic" "Perception Bottleneck" "Universal Truthfulness" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient"; do
+            if grep -q "$s" _site/publications/index.html; then echo "OK: $s"; else echo "MISSING: $s"; fi
+          done
